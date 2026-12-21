@@ -1,0 +1,6 @@
+{
+  "name": "SIG Jepara",
+  "description": "Sistem Informasi Geografis multi-kategori Kabupaten Jepara untuk menjelajahi wisata, pantai, kuliner, fasilitas publik, landmark, dan akomodasi.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

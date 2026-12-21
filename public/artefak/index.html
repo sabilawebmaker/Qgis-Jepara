@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Galeri Artefak Lengkap — SIG Jepara (Desktop & Mobile)</title>
+    <link rel="icon" type="image/png" href="/assets/sig-jepara-favicon.png" />
+    <style>
+      :root {
+        --navy: #163a5f;
+        --blue: #2563eb;
+        --sky: #eaf3fb;
+        --bg: #f4f7fb;
+        --border: #dde5ef;
+        --text: #172b40;
+        --muted: #52657a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .wrap {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 16px 20px;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand img { height: 34px; width: auto; }
+      .brand h1 { font-size: 16px; margin: 0; color: var(--navy); }
+      .brand p { font-size: 12px; margin: 0; color: var(--muted); }
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--navy);
+        cursor: pointer;
+      }
+      .btn.primary {
+        background: var(--navy);
+        color: #fff;
+        border-color: var(--navy);
+      }
+      .btn:hover { opacity: 0.92; }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .stat {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px 16px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 22px;
+        color: var(--navy);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .stat span { font-size: 12px; color: var(--muted); }
+      .section {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 20px;
+        margin-top: 20px;
+        box-shadow: 0 12px 32px -24px rgba(22, 58, 95, 0.25);
+      }
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid #eef2f6;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .section-head h2 { margin: 0; font-size: 18px; color: var(--navy); }
+      .section-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 780px; }
+      .route-badge {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        background: var(--sky);
+        color: var(--navy);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      .preview-badge {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 700;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-left: 6px;
+        vertical-align: middle;
+      }
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .shot-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      @media (min-width: 900px) {
+        .shot-grid {
+          grid-template-columns: 1fr 310px;
+          align-items: start;
+        }
+      }
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        background: #f9fbfd;
+      }
+      .card-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #fff;
+        border-bottom: 1px solid #eef2f6;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--navy);
+      }
+      .card-bar a {
+        color: var(--blue);
+        text-decoration: none;
+        font-size: 11px;
+      }
+      .img-wrap {
+        max-height: 560px;
+        overflow: auto;
+        background: #e9eff6;
+      }
+      .img-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+        cursor: zoom-in;
+      }
+      .admin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .admin-card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        background: #f9fbfd;
+      }
+      .admin-card h3 { margin: 0 0 4px; font-size: 14px; color: var(--navy); }
+      .admin-card code {
+        display: inline-block;
+        font-size: 11px;
+        background: var(--sky);
+        color: var(--navy);
+        padding: 2px 7px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+      }
+      .admin-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+      .notice {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.88);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 100;
+      }
+      .lightbox.open { display: flex; }
+      .lightbox img {
+        max-width: 96vw;
+        max-height: 92vh;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      }
+      .lightbox button {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        background: #fff;
+        color: var(--navy);
+        border: none;
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 28px 16px 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap topbar">
+        <div class="brand">
+          <img src="/assets/sig-jepara-logo.png" alt="SIG Jepara" />
+          <div>
+            <h1>Galeri Artefak Lengkap — SIG Jepara</h1>
+            <p>34 tangkapan layar asli Desktop (1440×900) &amp; Mobile (390×844) — Publik, Profil &amp; Dashboard Admin</p>
+          </div>
+        </div>
+        <div class="nav-links">
+          <a class="btn" href="#publik">Halaman Publik (18)</a>
+          <a class="btn" href="#admin-preview">Dashboard Admin &amp; Profil (16)</a>
+          <a class="btn" href="/">Beranda</a>
+          <a class="btn primary" href="/admin">Buka Admin (Login)</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="stats">
+        <div class="stat"><strong>34</strong><span>Total Tangkapan Layar (Desktop &amp; Mobile)</span></div>
+        <div class="stat"><strong>18</strong><span>Halaman Publik Live Firestore</span></div>
+        <div class="stat"><strong>16</strong><span>Pratinjau UI Profil &amp; 7 Modul Admin</span></div>
+        <div class="stat"><strong>35</strong><span>Ikon Marker PNG Resmi</span></div>
+      </div>
+
+      <div id="publik"></div>
+      <div id="gallery"></div>
+
+      <div id="admin-preview" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Profil &amp; Dashboard Administrator Lengkap (10–17)</h2>
+            <p>Ditangkap langsung dari <strong>komponen React produksi asli</strong> (Tailwind v4, Recharts, tabel, Leaflet picker, &amp; pemilih 35 ikon PNG) menggunakan <em>data sampel terisolasi</em>. Akses live tetap terlindungi penuh oleh autentikasi Google Firebase (<code>masgtc28@gmail.com</code>) dan Firestore Security Rules tanpa celah keamanan.</p>
+          </div>
+          <span class="route-badge">/profil &amp; /admin/*</span>
+        </div>
+        <div class="notice">
+          <strong>Catatan Jujur:</strong> File pratinjau sementara tidak masuk ke build produksi. Untuk mengelola data live Firestore, klik <strong>Buka Admin (Login)</strong> lalu masuk dengan akun Google <strong>masgtc28@gmail.com</strong>.
+        </div>
+      </div>
+
+      <div id="gallery-admin"></div>
+
+    </main>
+
+    <footer>
+      SIG Jepara — Sistem Informasi Geografis Kabupaten Jepara • Klik gambar mana saja untuk memperbesar.
+    </footer>
+
+    <div class="lightbox" id="lightbox" onclick="closeBox()">
+      <button type="button" onclick="closeBox()">Tutup ✕</button>
+      <img id="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()" />
+    </div>
+
+    <script>
+      const pages = [
+        {
+          title: '1. Beranda Utama (Full-Page)',
+          route: '/',
+          desc: 'Hero pencarian autocomplete, 4 kartu statistik live (72 lokasi, 14 kategori, 7 destinasi wisata, 68% terpetakan), peta split 3D dengan legend 35 ikon PNG, grid kategori, lokasi pilihan, dan footer.',
+          desktop: 'home-desktop.png',
+          mobile: 'home-mobile.png',
+        },
+        {
+          title: '2. Peta Interaktif Normal',
+          route: '/peta',
+          desc: 'Sidebar pencarian & filter 16 kecamatan (desktop), bottom sheet (mobile), marker pill GeoJSON Symbol Layer dengan 35 PNG resmi, serta Map Legend geser di bagian bawah peta.',
+          desktop: 'map-normal-desktop.png',
+          mobile: 'map-normal-mobile.png',
+        },
+        {
+          title: '3. Peta Layar Penuh (Fullscreen)',
+          route: '/peta?fullscreen=1',
+          desc: 'Peta memenuhi 100% viewport (100dvh) dengan tombol Kembali. Map Legend disembunyikan otomatis saat layar penuh agar ruang peta maksimal.',
+          desktop: 'map-fullscreen-desktop.png',
+          mobile: 'map-fullscreen-mobile.png',
+        },
+        {
+          title: '4. Preview Rute & GPS Akurasi Tinggi',
+          route: '/peta?focus=pantai-teluk-awur-ayzfa&route=1&fullscreen=1',
+          desc: 'Titik biru GPS + cincin akurasi Web Mercator (±18 m, tanpa fallback Alun-Alun), mode Mobil/Sepeda/Jalan Kaki, rute alternatif, catatan profil sepeda motor, dan tombol MULAI PERJALANAN.',
+          desktop: 'route-preview-desktop.png',
+          mobile: 'route-preview-mobile.png',
+        },
+        {
+          title: '5. Mode Navigasi Aktif (Turn-by-Turn)',
+          route: 'Aktif setelah klik MULAI PERJALANAN',
+          desc: 'Bar pencarian disembunyikan, banner belokan atas dengan jarak manuver asli OSRM, kamera follow-mode, sisa waktu/jarak, estimasi jam tiba, deteksi keluar jalur otomatis, dan tombol AKHIRI NAVIGASI.',
+          desktop: 'active-nav-desktop.png',
+          mobile: 'active-nav-mobile.png',
+        },
+        {
+          title: '6. Direktori Semua Tempat (Full-Page)',
+          route: '/kuliner',
+          desc: 'Tab Terpetakan (49) & Kandidat Belum Dipetakan (23), pencarian, filter kategori, kecamatan, rating, pengurutan, dan paginasi.',
+          desktop: 'list-desktop.png',
+          mobile: 'list-mobile.png',
+        },
+        {
+          title: '7. Detail Lokasi (Full-Page)',
+          route: '/tempat/pantai-teluk-awur-ayzfa',
+          desc: 'Breadcrumb, foto/placeholder, badge kategori & ikon marker resmi, koordinat WGS84 (EPSG:4326), mini-map 3D, tombol Tampilkan Rute, Google Maps, Simpan Favorit, dan ulasan pengunjung.',
+          desktop: 'detail-desktop.png',
+          mobile: 'detail-mobile.png',
+        },
+        {
+          title: '8. Tentang Sistem (Full-Page)',
+          route: '/tentang',
+          desc: 'Penjelasan arsitektur SIG Jepara: Standar WGS84, Data Terverifikasi, dan Rating Transparan.',
+          desktop: 'about-desktop.png',
+          mobile: 'about-mobile.png',
+        },
+        {
+          title: '9. Login & Daftar (Google Auth)',
+          route: '/login',
+          desc: 'Autentikasi Firebase Google Sign-In dengan keterangan keamanan akses Dashboard Administrator.',
+          desktop: 'login-desktop.png',
+          mobile: 'login-mobile.png',
+        },
+      ];
+
+      const adminPages = [
+        {
+          title: '10. Profil & Lokasi Favorit',
+          route: '/profil',
+          desc: 'Identitas akun, edit nama tampilan, pintasan Dashboard Admin (khusus admin), dan daftar lokasi favorit tersimpan dengan tombol hapus.',
+          desktop: 'profile-desktop.png',
+          mobile: 'profile-mobile.png',
+          desktopLabel: 'Desktop (1440×900)',
+          mobileLabel: 'Mobile (390×844)',
+        },
+        {
+          title: '11. Admin — Overview Dashboard',
+          route: '/admin',
+          desc: '6 kartu KPI (Total Lokasi, Kategori, Pengguna, Ulasan, Terpublikasi, Draft/Kandidat), 2 grafik batang Recharts (per Kategori & per Kecamatan), tombol Muat Data Awal, serta 3 tabel ringkasan (Lokasi Terbaru, Lokasi Belum Lengkap, Ulasan Terbaru).',
+          desktop: 'admin-overview-desktop.png',
+          mobile: 'admin-overview-mobile.png',
+          desktopLabel: 'Desktop (1440×1080)',
+          mobileLabel: 'Mobile (390×1980)',
+        },
+        {
+          title: '12. Admin — Data Lokasi & Import CSV',
+          route: '/admin/lokasi',
+          desc: 'Tab Terpetakan & Kandidat Belum Dipetakan, tombol Template CSV / Export CSV / Import CSV (deteksi otomatis 35 ikon), filter kategori & kecamatan, tabel dengan ikon PNG resmi, status Publik/Draft, serta aksi Publish/Edit/Hapus.',
+          desktop: 'admin-lokasi-desktop.png',
+          mobile: 'admin-lokasi-mobile.png',
+          desktopLabel: 'Desktop (1440×900)',
+          mobileLabel: 'Mobile (390×844)',
+        },
+        {
+          title: '13. Admin — Tambah / Edit Lokasi & Map Picker',
+          route: '/admin/tambah · /admin/edit/:id',
+          desc: 'Form lengkap info tempat, pemilih 35 ikon marker PNG dengan tab grup & deteksi otomatis, upload foto, rating terverifikasi, serta peta picker interaktif WGS84 (EPSG:4326) dengan pencarian Nominatim.',
+          desktop: 'admin-tambah-desktop.png',
+          mobile: 'admin-tambah-mobile.png',
+          desktopLabel: 'Desktop (1440×900)',
+          mobileLabel: 'Mobile (390×844)',
+        },
+        {
+          title: '14. Admin — Manajemen Kategori',
+          route: '/admin/kategori',
+          desc: 'Form tambah/edit kategori dinamis dengan pratinjau label peta langsung, 16 pilihan ikon kategori, palet warna preset & kustom, serta daftar kategori dengan aksi Edit/Hapus.',
+          desktop: 'admin-kategori-desktop.png',
+          mobile: 'admin-kategori-mobile.png',
+          desktopLabel: 'Desktop (1440×900)',
+          mobileLabel: 'Mobile (390×844)',
+        },
+        {
+          title: '15. Admin — Moderasi Ulasan',
+          route: '/admin/ulasan',
+          desc: 'Filter status (Semua, Menunggu, Disetujui, Ditolak), tampilan rating bintang & komentar pengunjung, tombol Setujui / Tolak moderasi, dan tombol hapus.',
+          desktop: 'admin-ulasan-desktop.png',
+          mobile: 'admin-ulasan-mobile.png',
+          desktopLabel: 'Desktop (1440×900)',
+          mobileLabel: 'Mobile (390×844)',
+        },
+        {
+          title: '16. Admin — Pengguna Terdaftar',
+          route: '/admin/pengguna',
+          desc: 'Tabel daftar akun pengguna yang pernah masuk ke SIG Jepara beserta peran (Administrator / Pengguna), UID, dan tanggal bergabung.',
+          desktop: 'admin-pengguna-desktop.png',
+          mobile: 'admin-pengguna-mobile.png',
+          desktopLabel: 'Desktop (1440×900)',
+          mobileLabel: 'Mobile (390×844)',
+        },
+        {
+          title: '17. Admin — Pengaturan Sistem',
+          route: '/admin/pengaturan',
+          desc: 'Konfigurasi wilayah pemetaan, koordinat pusat & zoom default peta, catatan metodologi WGS84, identitas pengembang, serta referensi skema SQL.',
+          desktop: 'admin-pengaturan-desktop.png',
+          mobile: 'admin-pengaturan-mobile.png',
+          desktopLabel: 'Desktop (1440×900)',
+          mobileLabel: 'Mobile (390×844)',
+        },
+      ];
+
+      function renderCards(list, isPreview) {
+        return list.map((p) => `
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <h2>${p.title}${isPreview ? '<span class="preview-badge">Pratinjau UI Komponen Asli (Data Sampel)</span>' : ''}</h2>
+                <p>${p.desc}</p>
+              </div>
+              <div class="badges">
+                <span class="route-badge">${p.route}</span>
+              </div>
+            </div>
+            <div class="shot-grid">
+              <div class="card">
+                <div class="card-bar">
+                  <span>${p.desktopLabel || 'Desktop (1440×900)'}</span>
+                  <a href="./${p.desktop}" download>Unduh PNG ↓</a>
+                </div>
+                <div class="img-wrap">
+                  <img src="./${p.desktop}" alt="${p.title} — Desktop" loading="lazy" onclick="openBox('./${p.desktop}')" />
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-bar">
+                  <span>${p.mobileLabel || 'Mobile (390×844)'}</span>
+                  <a href="./${p.mobile}" download>Unduh PNG ↓</a>
+                </div>
+                <div class="img-wrap">
+                  <img src="./${p.mobile}" alt="${p.title} — Mobile" loading="lazy" onclick="openBox('./${p.mobile}')" />
+                </div>
+              </div>
+            </div>
+          </section>
+        `).join('');
+      }
+
+      document.getElementById('gallery').innerHTML = renderCards(pages, false);
+      document.getElementById('gallery-admin').innerHTML = renderCards(adminPages, true);
+
+      function openBox(src) {
+        document.getElementById('lightbox-img').src = src;
+        document.getElementById('lightbox').classList.add('open');
+      }
+      function closeBox() {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeBox();
+      });
+    </script>
+  </body>
+</html>

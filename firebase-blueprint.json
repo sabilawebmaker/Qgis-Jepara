@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Kategori tempat multi-sektor di Kabupaten Jepara.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "icon": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 300 },
+        "color": { "type": "string", "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "icon", "description", "color", "createdAt", "updatedAt"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "Lokasi multi-kategori Kabupaten Jepara dengan koordinat WGS84 terverifikasi.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "region": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "website": { "type": "string", "maxLength": 400 },
+        "openingHours": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 1200 },
+        "rating": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "isFeatured": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Candidate": {
+      "title": "Candidate",
+      "description": "Kandidat tempat di Kabupaten Jepara yang belum memiliki koordinat terverifikasi.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "suggestedCategory": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "region": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["unmapped", "mapped"] },
+        "mappedLocationId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "Lokasi favorit milik pengguna terdaftar.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "locationId": { "type": "string" },
+        "locationName": { "type": "string", "maxLength": 120 },
+        "locationSlug": { "type": "string", "maxLength": 140 },
+        "categoryName": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 1200 },
+        "address": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Ulasan dan rating (1-5) pengguna terdaftar terhadap suatu lokasi.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string", "maxLength": 120 },
+        "locationId": { "type": "string" },
+        "locationName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["approved", "pending", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna dengan peran RBAC, metode login, dan status akun (tanpa menyimpan kata sandi).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "photoUrl": { "type": "string", "maxLength": 1200 },
+        "provider": { "type": "string", "enum": ["google", "password", "both", "unknown"] },
+        "emailVerified": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "suspendedReason": { "type": "string", "maxLength": 300 },
+        "suspendedUntil": { "type": "string", "maxLength": 40 },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "role", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Konfigurasi peta default dan metadata sistem SIG Jepara.",
+      "type": "object",
+      "properties": {
+        "regionName": { "type": "string" },
+        "defaultLatitude": { "type": "number" },
+        "defaultLongitude": { "type": "number" },
+        "defaultZoom": { "type": "number" },
+        "researchNote": { "type": "string" },
+        "developerName": { "type": "string" },
+        "institution": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Catatan aktivitas pengelolaan data oleh administrator.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityName": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Kategori dinamis SIG Jepara." },
+    "/locations/{locationId}": { "schema": { "$ref": "#/entities/Location" }, "description": "Lokasi multi-kategori terverifikasi." },
+    "/candidates/{candidateId}": { "schema": { "$ref": "#/entities/Candidate" }, "description": "Kandidat belum dipetakan." },
+    "/favorites/{favoriteId}": { "schema": { "$ref": "#/entities/Favorite" }, "description": "Favorit pengguna terdaftar." },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/Review" }, "description": "Rating dan ulasan lokasi." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Profil pengguna." },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Daftar admin terkelola." },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/AppSettings" }, "description": "Pengaturan aplikasi." },
+    "/activity_logs/{logId}": { "schema": { "$ref": "#/entities/ActivityLog" }, "description": "Log aktivitas admin." }
+  }
+}

@@ -1,0 +1,402 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isActiveUser() {
+      return isVerified() && (
+        request.auth.token.email == 'masgtc28@gmail.com' ||
+        !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        !('status' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+      );
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'masgtc28@gmail.com' ||
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          (
+            !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+            !('status' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) ||
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+          )
+        )
+      );
+    }
+
+    function isValidUrlOrEmpty(val) {
+      return val is string && val.size() <= 1200 && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*') ||
+        val.matches('^/src/assets/images/.*')
+      );
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'description', 'color', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'icon', 'description', 'color', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9-]+$')
+        && (!('icon' in data) || (data.icon is string && data.icon.size() >= 1 && data.icon.size() <= 40))
+        && data.description is string && data.description.size() <= 300
+        && data.color is string && data.color.size() == 7 && data.color.matches('^#[0-9a-fA-F]{6}$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLocation(data) {
+      return data.keys().hasAll([
+          'name', 'slug', 'categoryId', 'categoryName', 'address', 'description',
+          'latitude', 'longitude', 'phone', 'openingHours', 'imageUrl',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'slug', 'categoryId', 'categoryName', 'region', 'address', 'description',
+          'latitude', 'longitude', 'phone', 'website', 'openingHours', 'imageUrl',
+          'markerIcon', 'markerColor',
+          'rating', 'ratingCount', 'isFeatured', 'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 140 && data.slug.matches('^[a-z0-9-]+$')
+        && isValidId(data.categoryId)
+        && data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 60
+        && (!('region' in data) || (data.region is string && data.region.size() <= 80))
+        && data.address is string && data.address.size() <= 300
+        && data.description is string && data.description.size() <= 2000
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.phone is string && data.phone.size() <= 40
+        && (!('website' in data) || isValidUrlOrEmpty(data.website))
+        && data.openingHours is string && data.openingHours.size() <= 120
+        && isValidUrlOrEmpty(data.imageUrl)
+        && (!('markerIcon' in data) || (data.markerIcon is string && data.markerIcon.size() <= 40))
+        && (!('markerColor' in data) || data.markerColor == '' || (data.markerColor is string && data.markerColor.size() == 7 && data.markerColor.matches('^#[0-9a-fA-F]{6}$')))
+        && (!('rating' in data) || data.rating == null || (data.rating is number && data.rating >= 1 && data.rating <= 5))
+        && (!('ratingCount' in data) || (data.ratingCount is number && data.ratingCount >= 0 && data.ratingCount <= 1000000))
+        && (!('isFeatured' in data) || data.isFeatured is bool)
+        && data.isPublished is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCandidate(data) {
+      return data.keys().hasAll(['name', 'suggestedCategory', 'notes', 'status', 'mappedLocationId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'suggestedCategory', 'region', 'notes', 'status', 'mappedLocationId', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.suggestedCategory is string && data.suggestedCategory.size() >= 1 && data.suggestedCategory.size() <= 60
+        && (!('region' in data) || (data.region is string && data.region.size() <= 80))
+        && data.notes is string && data.notes.size() <= 400
+        && data.status in ['unmapped', 'mapped']
+        && data.mappedLocationId is string && data.mappedLocationId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFavorite(data) {
+      return data.keys().hasAll(['userId', 'locationId', 'locationName', 'locationSlug', 'categoryName', 'imageUrl', 'address', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'locationId', 'locationName', 'locationSlug', 'categoryName', 'imageUrl', 'address', 'createdAt'])
+        && data.userId == request.auth.uid
+        && isValidId(data.locationId)
+        && data.locationName is string && data.locationName.size() >= 1 && data.locationName.size() <= 120
+        && data.locationSlug is string && data.locationSlug.size() >= 1 && data.locationSlug.size() <= 140
+        && data.categoryName is string && data.categoryName.size() <= 60
+        && isValidUrlOrEmpty(data.imageUrl)
+        && data.address is string && data.address.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['userId', 'userName', 'locationId', 'locationName', 'rating', 'comment', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'userName', 'locationId', 'locationName', 'rating', 'comment', 'status', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
+        && isValidId(data.locationId)
+        && data.locationName is string && data.locationName.size() >= 1 && data.locationName.size() <= 120
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 2 && data.comment.size() <= 1000
+        && data.status in ['approved', 'pending', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'role', 'photoUrl', 'provider',
+          'emailVerified', 'status', 'suspendedReason', 'suspendedUntil',
+          'lastLoginAt', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.fullName is string && data.fullName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('photoUrl' in data) || isValidUrlOrEmpty(data.photoUrl))
+        && (!('provider' in data) || data.provider in ['google', 'password', 'both', 'unknown'])
+        && (!('emailVerified' in data) || data.emailVerified is bool)
+        && data.role in ['user', 'admin']
+        && (!('status' in data) || data.status in ['active', 'suspended', 'banned'])
+        && (!('suspendedReason' in data) || (data.suspendedReason is string && data.suspendedReason.size() <= 300))
+        && (!('suspendedUntil' in data) || (data.suspendedUntil is string && data.suspendedUntil.size() <= 40))
+        && (!('lastLoginAt' in data) || data.lastLoginAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminGrant(data, adminUid) {
+      return data.keys().hasAll(['uid', 'role', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'role', 'grantedBy', 'createdAt'])
+        && data.uid == adminUid
+        && data.role == 'admin'
+        && data.grantedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'regionName', 'defaultLatitude', 'defaultLongitude', 'defaultZoom',
+          'researchNote', 'developerName', 'institution', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'regionName', 'defaultLatitude', 'defaultLongitude', 'defaultZoom',
+          'researchNote', 'developerName', 'institution', 'updatedAt'
+        ])
+        && data.regionName is string && data.regionName.size() >= 2 && data.regionName.size() <= 120
+        && data.defaultLatitude is number && data.defaultLatitude >= -90 && data.defaultLatitude <= 90
+        && data.defaultLongitude is number && data.defaultLongitude >= -180 && data.defaultLongitude <= 180
+        && data.defaultZoom is number && data.defaultZoom >= 1 && data.defaultZoom <= 20
+        && data.researchNote is string && data.researchNote.size() <= 600
+        && data.developerName is string && data.developerName.size() <= 120
+        && data.institution is string && data.institution.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['action', 'entityType', 'entityName', 'actorUid', 'actorName', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['action', 'entityType', 'entityName', 'actorUid', 'actorName', 'summary', 'createdAt'])
+        && data.action in ['create', 'update', 'delete', 'import', 'verify', 'seed', 'moderate']
+        && data.entityType in ['location', 'category', 'candidate', 'settings', 'review', 'user']
+        && data.entityName is string && data.entityName.size() >= 1 && data.entityName.size() <= 160
+        && data.actorUid == request.auth.uid
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120
+        && data.summary is string && data.summary.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'icon', 'description', 'color', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /locations/{locationId} {
+      allow get: if isValidId(locationId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(locationId)
+        && isValidLocation(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && exists(/databases/$(database)/documents/categories/$(incoming().categoryId));
+      allow update: if isSignedIn()
+        && isValidId(locationId)
+        && isValidLocation(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'slug', 'categoryId', 'categoryName', 'region', 'address', 'description',
+          'latitude', 'longitude', 'phone', 'website', 'openingHours', 'imageUrl',
+          'markerIcon', 'markerColor',
+          'rating', 'ratingCount', 'isFeatured', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin()
+        && exists(/databases/$(database)/documents/categories/$(incoming().categoryId));
+      allow delete: if isAdmin() && isValidId(locationId);
+    }
+
+    match /candidates/{candidateId} {
+      allow get: if isValidId(candidateId);
+      allow list: if true;
+      allow create: if isSignedIn()
+        && isValidId(candidateId)
+        && isValidCandidate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(candidateId)
+        && isValidCandidate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'suggestedCategory', 'region', 'notes', 'status', 'mappedLocationId', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(candidateId);
+    }
+
+    // Favorites: strictly owned by the signed-in user
+    match /favorites/{favoriteId} {
+      allow get: if isSignedIn() && isValidId(favoriteId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isActiveUser()
+        && isValidId(favoriteId)
+        && isValidFavorite(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(favoriteId) && existing().userId == request.auth.uid;
+    }
+
+    // Reviews: approved reviews readable publicly; owners create/delete own; admins moderate
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (
+        existing().status == 'approved' ||
+        (isSignedIn() && existing().userId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if existing().status == 'approved'
+        || (isSignedIn() && existing().userId == request.auth.uid)
+        || isAdmin();
+      allow create: if isSignedIn()
+        && isActiveUser()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/locations/$(incoming().locationId));
+      allow update: if isSignedIn()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().userId == existing().userId
+        && incoming().locationId == existing().locationId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+      allow delete: if isValidId(reviewId) && (
+        (isSignedIn() && existing().userId == request.auth.uid) || isAdmin()
+      );
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().role == 'user'
+        && (!('status' in incoming()) || incoming().status == 'active')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth.uid == userId
+            && incoming().role == existing().role
+            && (!('status' in incoming()) || !('status' in existing()) || incoming().status == existing().status)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'photoUrl', 'email', 'provider', 'emailVerified', 'lastLoginAt', 'updatedAt'
+            ])) ||
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'role', 'photoUrl', 'status', 'suspendedReason', 'suspendedUntil', 'updatedAt'
+            ])
+            && (!(request.auth.uid == userId) || (
+              (!('status' in incoming()) || incoming().status == 'active')
+              && incoming().role == existing().role
+            ))
+            && (!('email' in existing()) || existing().email != 'masgtc28@gmail.com' || (
+              incoming().role == existing().role
+              && (!('status' in incoming()) || incoming().status == 'active')
+            )))
+        );
+      allow delete: if isAdmin() && isValidId(userId) && request.auth.uid != userId;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && adminUid != request.auth.uid
+        && isValidAdminGrant(incoming(), adminUid)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'app';
+      allow list: if false;
+      allow create, update: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'app'
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    match /activity_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(logId)
+        && isValidActivityLog(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

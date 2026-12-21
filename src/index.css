@@ -1,0 +1,241 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-navy: #163A5F;
+  --color-blue: #3978B8;
+  --color-sky: #EAF3FB;
+  --color-surface: #FFFFFF;
+  --color-canvas: #F7F9FC;
+  --color-ink: #172B40;
+  --color-muted: #8492A6;
+  --color-line: #E7ECF2;
+  --color-success: #239B75;
+  --color-danger: #DC5555;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F7F9FC;
+    color: #172B40;
+    scroll-behavior: smooth;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Scrollbar utility for horizontal chip bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Leaflet discovery map overrides */
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background-color: #CBE5F5;
+  z-index: 1;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid #E7ECF2 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(22, 58, 95, 0.1) !important;
+}
+
+@media (max-width: 1023px) {
+  [data-testid="discovery-map"] .leaflet-control-zoom {
+    display: none;
+  }
+}
+
+.leaflet-control-zoom a {
+  background-color: #FFFFFF !important;
+  color: #163A5F !important;
+  border-bottom-color: #E7ECF2 !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #EAF3FB !important;
+  color: #163A5F !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(4px);
+  font-size: 10px !important;
+  border-top-left-radius: 8px;
+  padding: 2px 6px !important;
+  color: #52657A !important;
+}
+
+/* Custom labeled markers */
+.custom-gis-pin {
+  background: transparent !important;
+  border: none !important;
+}
+
+.sig-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transform: translate(-14px, -14px);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.sig-marker:hover {
+  transform: translate(-14px, -16px) scale(1.04);
+}
+
+.sig-marker--selected {
+  transform: translate(-16px, -18px) scale(1.08);
+}
+
+.sig-marker__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2.5px solid #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(22, 58, 95, 0.25);
+  flex-shrink: 0;
+}
+
+.sig-marker--selected .sig-marker__icon {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #163A5F;
+  box-shadow: 0 6px 18px rgba(22, 58, 95, 0.35);
+}
+
+.sig-marker__label {
+  display: inline-flex;
+  align-items: center;
+  background: #FFFFFF;
+  color: #172B40;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(231, 236, 242, 0.95);
+  box-shadow: 0 2px 10px rgba(22, 58, 95, 0.14);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sig-marker--selected .sig-marker__label {
+  background: #163A5F;
+  color: #FFFFFF;
+  border-color: #163A5F;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(22, 58, 95, 0.28);
+}
+
+.sig-marker__cluster {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: #163A5F;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 14px rgba(22, 58, 95, 0.32);
+  cursor: pointer;
+}
+
+@keyframes pin-pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.gis-picker-ring {
+  animation: pin-pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gis-picker-ring,
+  .sig-marker,
+  .sig-pin3d {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* MapLibre 3D modern map overrides */
+.maplibregl-map {
+  font-family: var(--font-sans) !important;
+}
+.maplibregl-ctrl-group {
+  border: 1px solid #E7ECF2 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(22, 58, 95, 0.14) !important;
+}
+.maplibregl-ctrl-group button {
+  width: 34px !important;
+  height: 34px !important;
+}
+@media (max-width: 1023px) {
+  [data-testid="discovery-map"] .maplibregl-ctrl-top-left,
+  [data-testid="home-preview-map"] .maplibregl-ctrl-top-left {
+    display: none;
+  }
+}
+[data-fullscreen="true"] .maplibregl-ctrl-top-left {
+  top: 68px;
+}
+.maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(4px);
+  font-size: 9.5px !important;
+  border-top-left-radius: 8px;
+  padding: 2px 6px !important;
+  max-width: 190px;
+}
+
+.sig-origin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #10B981;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.25), 0 4px 12px rgba(16, 185, 129, 0.4);
+}
